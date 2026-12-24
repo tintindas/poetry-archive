@@ -1,91 +1,42 @@
 ---
-import "../../public/styles/global.css"
-const allPoems = await Astro.glob('../pages/poems/*.md')
-const randomPoem = allPoems[Math.floor(Math.random() * allPoems.length)];
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { getPoems } from '../lib/poems';
+const poems = await getPoems();
+const poetCount = new Set(poems.map((poem) => poem.poet)).size;
 ---
-
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
-    <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}/favicon.svg`} />
-		<meta name="generator" content={Astro.generator} />
-		<title>Poetry Archive</title>
-	</head>
-	<body>
-		<h1>Poetry Archive</h1>
-    <main>
-      <div>
-        {allPoems.map((p) => 
+<SiteLayout>
+  <main id="main">
+    <section class="collection" id="collection" aria-labelledby="collection-title">
+      <div class="section-heading">
+        <div>
+          <h1 id="collection-title">Poems</h1>
+          <p class="collection-description">some of my favourite poems</p>
+        </div>
+        <a class="text-link random-poem" href={poems[0].url}>Random poem <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="list-heading" aria-hidden="true"><span>Poem</span><span>Poet</span><span></span></div>
+      <ul class="poem-list">
+        {poems.map((poem) => (
           <li>
-              <h3>
-                <a class="link" href={p.url}>
-                  {p.frontmatter.title}
-                </a>
-              </h3>
-              by
-              <span>{p.frontmatter.poet}</span>
+            <a class="poem-row" href={poem.url}>
+              <span class="poem-title">{poem.title}</span>
+              <span class="poem-author">{poem.poet}</span>
+              <span class="poem-arrow" aria-hidden="true">↗</span>
+            </a>
           </li>
-        )}
-      </div>
-      <div class="front-poem">
-        <h2>{randomPoem.frontmatter.title}</h2>
-        <h3 class="poet">by {randomPoem.frontmatter.poet}</h3>
-        <div set:html={randomPoem.compiledContent()}></div>
-      </div>
-    </main>
-    <script></script>
-	</body>
-</html>
+        ))}
+      </ul>
+      <p class="collection-count">{poems.length} poems · {poetCount} poets</p>
+    </section>
+  </main>
+</SiteLayout>
 
-<style>
-  .link {
-    color: var(--text-slate);
+<script>
+  const rows = [...document.querySelectorAll<HTMLAnchorElement>('.poem-row')];
+  const randomLink = document.querySelector<HTMLAnchorElement>('.random-poem')!;
+  function pickPoem() {
+    randomLink.href = rows[Math.floor(Math.random() * rows.length)].href;
   }
-
-  body {
-    padding: 1rem 1rem;
-  }
-
-  h1 {
-    margin: 0rem 1rem;
-  }
-
-  h2 {
-    margin-bottom: 1rem;
-  }
-
-  .poet {
-    margin-bottom: 1rem;
-  }
-
-  h3 {
-    display: inline-block;
-  }
-
-  main {
-    margin: 1rem 1rem;
-    margin-top: 3rem;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-  }
-
-  li {
-    list-style: none;
-    margin-block: 0.7rem;
-  }
-
-  p {
-    margin-block: 0.5rem;
-  }
-
-  @media (max-width: 480px) {
-    main {
-      grid-template-columns: 100%;
-    }
-
-    .front-poem {
-      display: none;
-    }
-  }
-</style>
+  pickPoem();
+  randomLink.addEventListener('click', pickPoem);
+</script>

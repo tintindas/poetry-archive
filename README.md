@@ -1,47 +1,54 @@
-# Astro Starter Kit: Minimal
+# Poetry Archive
+
+A static poetry collection built with Astro.
+
+## Run locally
 
 ```sh
-npm create astro@latest -- --template minimal
+npm ci
+npm run dev
 ```
 
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/withastro/astro/tree/latest/examples/minimal)
-[![Open with CodeSandbox](https://assets.codesandbox.io/github/button-edit-lime.svg)](https://codesandbox.io/p/sandbox/github/withastro/astro/tree/latest/examples/minimal)
-[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/withastro/astro?devcontainer_path=.devcontainer/minimal/devcontainer.json)
+Open **http://localhost:4321/poetry-archive/**. The `/poetry-archive/` base path is also used by the GitHub Pages deployment.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
-
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
-
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
+```sh
+npm run build    # Generate all pages in dist/
+npm run preview  # Serve the production build locally
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+## The collection
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+- Alphabetical index with poem titles, poets, and a random-poem link.
+- Single-column poem pages with previous/next navigation.
+- The full collection and poem navigation work without JavaScript.
+- Responsive layouts, keyboard focus states, reduced-motion support, and a text-only print layout.
 
-Any static assets, like images, can be placed in the `public/` directory.
+## Add a poem
 
-## 🧞 Commands
+Create a Markdown file in `src/pages/poems/`:
 
-All commands are run from the root of the project, from a terminal:
+```md
+---
+layout: "../../layouts/PoemLayout.astro"
+title: Your poem title
+poet: The poet's name
+---
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+The poem goes here.
+```
 
-## 👀 Want to learn more?
+Use two trailing spaces before a newline to preserve a verse line break; leave a blank line between stanzas. The poem will automatically appear in the index and previous/next navigation.
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+## Design
+
+- `src/styles/global.css` — shared styles and colour/type tokens.
+- `src/layouts/SiteLayout.astro` — shared document and header.
+- `src/layouts/PoemLayout.astro` — poem layout and navigation.
+- `src/lib/poems.ts` — the sorted poem index and base-path helpers.
+- `src/assets/` — self-hosted DM Sans (SIL Open Font License included). The reading typography uses the device's book-serif fonts.
+
+No third-party font or image requests are needed. Poem contents and existing URLs are preserved.
+
+## Deploy
+
+The existing GitHub Actions workflow builds and deploys to GitHub Pages on pushes to `main`. Deployment settings live in `astro.config.mjs` and `.github/workflows/deploy.yml`.
